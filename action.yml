@@ -9,8 +9,8 @@ branding:
 # this action validates its inputs, installs the toolchains the mobile paths need, runs the CLI
 # and maps its --json result to the outputs. Three pins, all hardcoded literals (see CLAUDE.md,
 # "CRITICAL: keep the pins current"; `grep -n "v0\.\|ROVES_CLI_VERSION" action.yml` finds them):
-#   - ROVES CLI PIN (0.5.0): the exact @drincs/roves-cli version ("Install roves-cli" step).
-#   - DESKTOP PLAYER PIN (v0.9.1): the engine release whose roves_shell_<platform>[_steam|_mcp].zip
+#   - ROVES CLI PIN (0.6.0): the exact @drincs/roves-cli version ("Install roves-cli" step).
+#   - DESKTOP PLAYER PIN (v0.9.x, the newest v0.9.N): the engine release whose roves_shell_<platform>[_steam|_mcp].zip
 #     CEF player assets `roves bundle --shell-version` downloads. Nothing is compiled.
 #   - MOBILE ENGINE PIN (v0.7.15): the Servo-era engine source checked out for `mach bundle
 #     --android` and the iOS paths ("Checkout Roves engine source (mobile)" step).
@@ -349,7 +349,7 @@ runs:
       id: cli
       shell: bash
       env:
-        ROVES_CLI_VERSION: '0.5.0'
+        ROVES_CLI_VERSION: '0.6.0'
       run: |
         set -euo pipefail
         prefix="$RUNNER_TEMP/roves-cli"
@@ -433,7 +433,7 @@ runs:
       run: brew install xcodegen
 
     # ── Package with roves-cli ───────────────────────────────────────────────────────────
-    # Desktop: `roves bundle` downloads the CEF player of the DESKTOP PLAYER PIN (v0.9.1 in the
+    # Desktop: `roves bundle` downloads the CEF player of the DESKTOP PLAYER PIN (v0.9.x in the
     # --shell-version argument below), verifies it, adds the game, applies the project icon and
     # zips it. Android: `roves android` runs `rustup show` (when present), `mach bootstrap`
     # (unless bootstrap is 'false'; --skip-platform on Windows) and `mach bundle --android`.
@@ -459,6 +459,8 @@ runs:
         COMPRESSION_LEVEL: ${{ inputs.compression-level }}
         MAX_ARCHIVE_SIZE: ${{ inputs.max-archive-size }}
         MODS: ${{ inputs.mods }}
+        # Resolves the v0.9.x player range through the GitHub API without the anonymous limit.
+        GITHUB_TOKEN: ${{ github.token }}
         DLC: ${{ inputs.dlc }}
         PROJECT_DIR: ${{ inputs.project-dir }}
         BOOTSTRAP: ${{ inputs.bootstrap }}
@@ -483,7 +485,7 @@ runs:
         common=(--content-dir "$CONTENT" --name "$NAME" --out-dir "$OUT_DIR" --json)
         case "$MODE" in
           desktop)
-            args=(bundle --platform "$PLATFORM" --shell-version v0.9.1 "${common[@]}")
+            args=(bundle --platform "$PLATFORM" --shell-version v0.9.x "${common[@]}")
             [ -n "$ICON_PNG" ] && args+=(--icon-png "$ICON_PNG")
             [ -n "$ICON_ICO" ] && args+=(--icon-ico "$ICON_ICO")
             [ "$STEAM" = true ] && args+=(--steam)

@@ -32,16 +32,17 @@ There is no `roves-repo`/`roves-ref` input: the action always uses fixed version
 literals (`grep -n "v0\.\|ROVES_CLI_VERSION" action.yml` finds them; the header comment of
 `action.yml` names all three):
 
-- **ROVES CLI PIN** (`0.3.0`): `ROVES_CLI_VERSION` in the "Install roves-cli" step, the exact
+- **ROVES CLI PIN** (`0.6.0`): `ROVES_CLI_VERSION` in the "Install roves-cli" step, the exact
   `@drincs/roves-cli` version that does all the packaging. Bump it (with the README intro and
   "Pin status") when a CLI release changes packaging behaviour this action should ship; the
   version must already be published on npm.
-- **DESKTOP PLAYER PIN** (`v0.9.0`): the `--shell-version` argument of `roves bundle` in the
-  "Package with roves-cli" step. Every desktop consumer gets exactly those
-  `roves_shell_<platform>[_steam|_mcp].zip` assets. Bump it on every engine release that
-  changes the desktop player, together with the README ("Pin status", the asset table and the
-  intro). Until the pinned release exists, the desktop path (and this repo's desktop CI legs)
-  fails at the download with a clear error.
+- **DESKTOP PLAYER PIN** (`v0.9.x`, a patch range resolved by roves-cli to the newest
+  published `v0.9.N`; bump it only for a new minor player): the `--shell-version` argument of `roves bundle` in the
+  "Package with roves-cli" step. Every desktop consumer gets the
+  `roves_shell_<platform>[_steam|_mcp].zip` assets of the newest release in the range (the step
+  passes `GITHUB_TOKEN` so the CLI can list the releases). Patch releases need no change; for a
+  new minor player (`v0.10.x`) bump the range together with the README ("Pin status", the
+  asset table and the intro).
 - **MOBILE ENGINE PIN** (`v0.7.15`): the `ref:` of "Checkout Roves engine source (mobile)",
   passed to the CLI as `--engine-dir`. It must point at an engine tag that still has `mach
   bundle --android`/`--ios` and `support/ios/bundle.py`; do not move it without checking.

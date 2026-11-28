@@ -3,7 +3,7 @@
 Packages your already-built web game as a native app with
 [Roves](https://github.com/DRincs-Productions/roves), for any game's own CI:
 
-- **Desktop (Windows, macOS, Linux): the Roves CEF player, release v0.9.1.** The action
+- **Desktop (Windows, macOS, Linux): the Roves CEF player, newest v0.9.x release.** The action
   downloads the prebuilt player for the runner's platform, verifies it, puts your game in its
   `game/` folder, applies your game's icon and zips the result. Nothing is compiled. The
   standard and Steam variants exist for every platform, plus an opt-in MCP-enabled
@@ -12,15 +12,16 @@ Packages your already-built web game as a native app with
   v0.7.15 (`mach bundle --android`, `support/ios/bundle.py`/`mach bundle --ios`), unchanged.
 
 The packaging is done by [`@drincs/roves-cli`](https://github.com/DRincs-Productions/roves-cli)
-(the `roves` command, pinned to **0.5.0**), which you can also run yourself outside GitHub
+(the `roves` command, pinned to **0.6.0**), which you can also run yourself outside GitHub
 Actions. The action validates its inputs, installs the toolchains the mobile paths need
 (JDK, Android SDK, uv, Python, XcodeGen), runs the CLI and maps its result to the outputs.
 
 Upgrading from the Servo desktop shell (`advanced-mode`, `features`, `deb`/`msi`/`dmg`,
 content packing, ...)? See [Migrating to the CEF player](#migrating-to-the-cef-player).
 
-> **Pin status:** the desktop path downloads assets of the Roves **v0.9.1** release through
-> `@drincs/roves-cli` **0.5.0**.
+> **Pin status:** the desktop path downloads assets of the newest Roves **v0.9.x** release
+> (a patch range: new v0.9.N player releases arrive without a new action release) through
+> `@drincs/roves-cli` **0.6.0**.
 
 ## What this action does *not* do
 
@@ -330,9 +331,9 @@ jobs:
 ## Desktop: the CEF player
 
 The desktop package is the Roves CEF player (Chromium Embedded Framework, SDL3, wgpu) built
-and published by the engine's v0.9.1 release. The action picks the asset from the runner and
+and published by the engine's newest v0.9.x release. The action picks the asset from the runner and
 the inputs, downloads it from
-`https://github.com/DRincs-Productions/roves/releases/download/v0.9.1/<asset>` and builds
+`https://github.com/DRincs-Productions/roves/releases/download/v0.9.N/<asset>` and builds
 your package from it:
 
 | Runner | `steam` | `enable-mcp` | Release asset | Your zip contains |

@@ -84,6 +84,26 @@ inputs:
       bigger folders are split into several archives. Ignored with content-layout 'files'.
     required: false
     default: '300MB'
+  mods:
+    description: >-
+      Desktop only. 'false' packages the game without third-party mod support (the --no-mods
+      option; official DLC still load). Empty (default): the game's package.json decides
+      (roves.mods, allowed when missing).
+    required: false
+    default: ''
+  dlc:
+    description: >-
+      Desktop only. Official DLC to ship in the dlc/ folder next to the game, one path per line
+      (relative to your repo root): a DLC project folder (packed and recorded in the game's
+      roves-dlc.json) or a .rovesmod file already recorded there. See the wiki page "Mods and DLC".
+    required: false
+    default: ''
+  project-dir:
+    description: >-
+      Desktop only. The game's project folder with its package.json (its name and version are
+      what mods and DLC are checked against). Default: the nearest package.json above content-dir.
+    required: false
+    default: ''
 
   # ── Android (WebView, engine pinned at v0.7.15) ──────────────────────────────────────
   android:
@@ -438,6 +458,9 @@ runs:
         CONTENT_LAYOUT: ${{ inputs.content-layout }}
         COMPRESSION_LEVEL: ${{ inputs.compression-level }}
         MAX_ARCHIVE_SIZE: ${{ inputs.max-archive-size }}
+        MODS: ${{ inputs.mods }}
+        DLC: ${{ inputs.dlc }}
+        PROJECT_DIR: ${{ inputs.project-dir }}
         BOOTSTRAP: ${{ inputs.bootstrap }}
         APP_NAME: ${{ inputs.android-app-name }}
         ORIENTATION: ${{ inputs.android-orientation }}
@@ -467,6 +490,12 @@ runs:
             [ "$ENABLE_MCP" = true ] && args+=(--enable-mcp)
             [ -n "$CONTENT_LAYOUT" ] && args+=(--content-layout "$CONTENT_LAYOUT")
             args+=(--compression-level "${COMPRESSION_LEVEL:-0}" --max-archive-size "${MAX_ARCHIVE_SIZE:-300MB}")
+            [ "$MODS" = false ] && args+=(--no-mods)
+            [ -n "$PROJECT_DIR" ] && args+=(--project-dir "$PROJECT_DIR")
+            while IFS= read -r line; do
+              line="${line%$'\r'}"
+              [ -n "${line// /}" ] && args+=(--dlc "$line")
+            done <<< "$DLC"
             :
             ;;
           android)

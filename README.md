@@ -208,6 +208,24 @@ jobs:
     # default: '300MB'
     max-archive-size: '300MB'
 
+    # Desktop only: 'false' packages the game without third-party mod support (official DLC
+    # still load). Empty: the game's package.json decides (roves.mods, allowed when missing).
+    #
+    # default: ''
+    mods: ''
+
+    # Desktop only: official DLC to ship in dlc/ next to the game, one path per line: a DLC
+    # project folder (packed and recorded in the game's roves-dlc.json) or a recorded .rovesmod.
+    #
+    # default: ''
+    dlc: ''
+
+    # Desktop only: the game's project folder with its package.json (what mods and DLC are
+    # checked against). Default: the nearest package.json above content-dir.
+    #
+    # default: ''
+    project-dir: ''
+
     # ── Android (engine v0.7.15) ─────────────────────────────────────────────────
     # Package a native Android WebView APK instead of a desktop package.
     #
@@ -390,6 +408,24 @@ Limits: at most 8 MiB; PNG square, 16-2048 px; ICO valid with a square largest f
 least 16 px. An explicit `icon-png`/`icon-ico` that breaks them fails the run; an invalid file
 found in `content-dir` is a warning and the next source is tried. The loading screen always
 shows the Roves logo. The `icon-source` output reports what was used.
+
+### Mods and DLC
+
+The package carries the game's name and version (from its `package.json`), whether mods are
+allowed (`mods`), the libraries the game shares with mods and the official DLC recorded in its
+`roves-dlc.json`. `dlc` ships DLC in the `dlc/` folder next to the game:
+
+```yml
+- uses: DRincs-Productions/roves-action@v1
+  with:
+    content-dir: dist
+    dlc: |
+      dlc-src/chapter-6
+      dlc-src/bonus-art
+```
+
+Making mods and DLC (`roves mod create`, `roves mod pack`) and sharing libraries such as
+`pixi.js` with them: wiki page "Mods and DLC".
 
 ### Steam
 

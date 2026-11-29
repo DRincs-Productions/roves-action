@@ -12,7 +12,7 @@ Packages your already-built web game as a native app with
   v0.7.15 (`mach bundle --android`, `support/ios/bundle.py`/`mach bundle --ios`), unchanged.
 
 The packaging is done by [`@drincs/roves-cli`](https://github.com/DRincs-Productions/roves-cli)
-(the `roves` command, pinned to **0.6.0**), which you can also run yourself outside GitHub
+(the `roves` command, pinned to **0.7.0**), which you can also run yourself outside GitHub
 Actions. The action validates its inputs, installs the toolchains the mobile paths need
 (JDK, Android SDK, uv, Python, XcodeGen), runs the CLI and maps its result to the outputs.
 
@@ -21,7 +21,7 @@ content packing, ...)? See [Migrating to the CEF player](#migrating-to-the-cef-p
 
 > **Pin status:** the desktop path downloads assets of the newest Roves **v0.9.x** release
 > (a patch range: new v0.9.N player releases arrive without a new action release) through
-> `@drincs/roves-cli` **0.6.0**.
+> `@drincs/roves-cli` **0.7.0**.
 
 ## What this action does *not* do
 
@@ -338,7 +338,7 @@ your package from it:
 
 | Runner | `steam` | `enable-mcp` | Release asset | Your zip contains |
 | --- | --- | --- | --- | --- |
-| Windows (x64) | `false` | `false` | `roves_shell_windows.zip` | `play.exe`, `play.dll`, `libcef.dll` and the CEF runtime, `game\`, `PROVENANCE.txt`, `SHA256SUMS.txt` |
+| Windows (x64) | `false` | `false` | `roves_shell_windows.zip` | `play.exe`, `play.dll`, `libcef.dll` and the CEF runtime, `game\`, `licenses\`, `SHA256SUMS.txt` |
 | Windows (x64) | `true` | `false` | `roves_shell_windows_steam.zip` | the same plus `steam_api64.dll` |
 | Windows (x64) | `false` | `true` | `roves_shell_windows_mcp.zip` | the same plus `mcp\` (development only) |
 | macOS (arm64) | `false` | `false` | `roves_shell_macos.zip` | `<artifact-name>.app` at the zip root, game in `Contents/Resources/game` |
@@ -359,8 +359,9 @@ What `roves bundle` does with it:
 2. **Add the game.** The release assets are the player shell only (from v0.9.0); `content-dir` is
    copied into `game/` unchanged. The engine files are never modified, except for the icons below.
 3. **Apply the project icon** ([Project icon](#project-icon)).
-4. **Windows only:** drop any sample-game provenance, append a "game replaced" note to
-   `PROVENANCE.txt` and regenerate `SHA256SUMS.txt`.
+4. **Windows only:** regenerate `SHA256SUMS.txt` (with a player up to v0.9.2, also drop any
+   sample-game provenance and add a "game replaced" note to `PROVENANCE.txt`). The player's
+   `licenses/` folder (macOS: `Contents/Resources/licenses/`) is kept: ship it with the game.
 5. **Zip** one named folder (`<artifact-name>/`, or `<artifact-name>.app/` on macOS). The zip is
    written entry by entry from the release asset, so Unix modes, the setuid `chrome-sandbox` and
    the macOS framework symlinks are kept exactly as published, on every runner.
@@ -379,8 +380,9 @@ notarizing before distribution is your release step.
 ### Packed game content
 
 By default the game is not copied as loose files: `game/` holds `roves-content.json`,
-`code.pack` (every JS chunk, CSS, HTML, JSON and WASM file) and `data-<folder>.pack` archives
-(the other files, grouped by top-level folder, at most `max-archive-size` each). The player
+`code.pack` (every JS chunk, CSS, HTML, JSON and WASM file) and one archive per folder for the
+other files, named after its first two levels (`assets-images.pack`, `root.pack` for root files,
+at most `max-archive-size` each). The player
 memory-maps them and serves files straight from memory, reading ahead the next files of the
 same folder, which is faster than loose files. `compression-level` 1-9 makes the download
 smaller at some in-game cost the first time each file is read (images, audio, video and fonts
@@ -450,7 +452,7 @@ executable on Linux. The bridge opens no network port: it listens only on a loca
 protected by a per-session token, but any program running as the same user can control the
 game: **development only, never ship that package to players**. The action requires a
 complete MCP package (`mcp/enabled`, `mcp/server.mjs`, `mcp/README.md`, the MCP server
-dependency and, on Windows, the MCP section of `PROVENANCE.txt`) and never adds MCP files
+dependency and, with a Windows player up to v0.9.2, the MCP section of `PROVENANCE.txt`) and never adds MCP files
 itself. With `'false'` the output never contains `mcp/` (no activation marker, no server).
 See `mcp/README.md` inside the package for connecting a client. `enable-mcp` with `steam`
 (or with `android`/`ios`) fails the run: no such package is published.
@@ -482,9 +484,10 @@ and outputs are unchanged, with these differences:
 - **`icon-source`** also reports the macOS app icon (`; app icon ...`) on macOS runners.
 - **`android-orientation`** is checked against the web manifest vocabulary before the build
   instead of by `mach`.
-- **`PROVENANCE.txt`** (Windows) says the game was replaced by `@drincs/roves-cli`, and the
-  `play.exe` icon is patched by the CLI instead of electron/rcedit; Python/Pillow and rcedit are
-  no longer downloaded on desktop runners.
+- **`PROVENANCE.txt`** (Windows players up to v0.9.2) says the game was replaced by
+  `@drincs/roves-cli`; later players ship `licenses/` instead. The `play.exe` icon is patched
+  by the CLI instead of electron/rcedit; Python/Pillow and rcedit are no longer downloaded on
+  desktop runners.
 - The action needs Node.js 20.19+ for the CLI: it uses the runner's Node when recent enough
   and otherwise sets up Node 22 itself.
 

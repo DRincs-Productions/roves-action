@@ -9,7 +9,7 @@ branding:
 # this action validates its inputs, installs the toolchains the mobile paths need, runs the CLI
 # and maps its --json result to the outputs. Three pins, all hardcoded literals (see CLAUDE.md,
 # "CRITICAL: keep the pins current"; `grep -n "v0\.\|ROVES_CLI_VERSION" action.yml` finds them):
-#   - ROVES CLI PIN (0.6.0): the exact @drincs/roves-cli version ("Install roves-cli" step).
+#   - ROVES CLI PIN (0.7.0): the exact @drincs/roves-cli version ("Install roves-cli" step).
 #   - DESKTOP PLAYER PIN (v0.9.x, the newest v0.9.N): the engine release whose roves_shell_<platform>[_steam|_mcp].zip
 #     CEF player assets `roves bundle --shell-version` downloads. Nothing is compiled.
 #   - MOBILE ENGINE PIN (v0.7.15): the Servo-era engine source checked out for `mach bundle
@@ -66,7 +66,7 @@ inputs:
     description: >-
       Desktop only. How the game is stored in the package's game/ folder: 'archive' (the
       roves-cli default) writes roves-content.json, code.pack (every JS chunk, CSS, HTML, JSON
-      and WASM file) and data-<folder>.pack archives (assets grouped by top-level folder), which
+      and WASM file) and one archive per folder for the assets (assets-images.pack, root.pack), which
       the player memory-maps and serves straight from memory; 'files' copies the build as
       loose files. Empty (default): the roves-cli default.
     required: false
@@ -349,7 +349,7 @@ runs:
       id: cli
       shell: bash
       env:
-        ROVES_CLI_VERSION: '0.6.0'
+        ROVES_CLI_VERSION: '0.7.0'
       run: |
         set -euo pipefail
         prefix="$RUNNER_TEMP/roves-cli"

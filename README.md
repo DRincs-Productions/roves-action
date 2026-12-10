@@ -12,7 +12,7 @@ Packages your already-built web game as a native app with
   v0.7.15 (`mach bundle --android`, `support/ios/bundle.py`/`mach bundle --ios`), unchanged.
 
 The packaging is done by [`@drincs/roves-cli`](https://github.com/DRincs-Productions/roves-cli)
-(the `roves` command, pinned to **0.7.0**), which you can also run yourself outside GitHub
+(the `roves` command, pinned to **0.8.0**), which you can also run yourself outside GitHub
 Actions. The action validates its inputs, installs the toolchains the mobile paths need
 (JDK, Android SDK, uv, Python, XcodeGen), runs the CLI and maps its result to the outputs.
 
@@ -21,7 +21,7 @@ content packing, ...)? See [Migrating to the CEF player](#migrating-to-the-cef-p
 
 > **Pin status:** the desktop path downloads assets of the newest Roves **v0.9.x** release
 > (a patch range: new v0.9.N player releases arrive without a new action release) through
-> `@drincs/roves-cli` **0.7.0**.
+> `@drincs/roves-cli` **0.8.0**.
 
 ## What this action does *not* do
 
@@ -192,6 +192,13 @@ jobs:
     #
     # default: false
     enable-mcp: false
+
+    # Desktop only: write game/roves-effects.json so the Windows player precompiles the
+    # game's CSS effects (blurs, shadows, blend modes) at every launch. Costs CPU at every
+    # launch: enable it only for a game with heavy effects that stalls when it first draws them.
+    #
+    # default: false
+    precompile-effects: false
 
     # Desktop only: 'archive' packs the game into a few archives the player memory-maps
     # (code in one archive, assets grouped by top-level folder); 'files' copies loose files.
@@ -387,6 +394,15 @@ memory-maps them and serves files straight from memory, reading ahead the next f
 same folder, which is faster than loose files. `compression-level` 1-9 makes the download
 smaller at some in-game cost the first time each file is read (images, audio, video and fonts
 are always stored); `content-layout: files` keeps the loose copy.
+
+### Precompiled effects (`precompile-effects`)
+
+The first time a game draws a new combination of heavy CSS effects (blurs, `backdrop-filter`,
+shadows, gradients, masks, blend modes), the GPU compiles the pipelines it needs and a frame
+can stall. With `precompile-effects: 'true'` the package gets `game/roves-effects.json`, the
+effects found in the build, and the Windows player compiles them at every launch before the
+game draws. It is off by default because that work costs CPU at every launch; enable it only
+for a game with heavy effects that shows the stall. macOS and Linux ignore it for now.
 
 ### Project icon
 

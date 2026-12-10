@@ -9,7 +9,7 @@ branding:
 # this action validates its inputs, installs the toolchains the mobile paths need, runs the CLI
 # and maps its --json result to the outputs. Three pins, all hardcoded literals (see CLAUDE.md,
 # "CRITICAL: keep the pins current"; `grep -n "v0\.\|ROVES_CLI_VERSION" action.yml` finds them):
-#   - ROVES CLI PIN (0.7.0): the exact @drincs/roves-cli version ("Install roves-cli" step).
+#   - ROVES CLI PIN (0.8.0): the exact @drincs/roves-cli version ("Install roves-cli" step).
 #   - DESKTOP PLAYER PIN (v0.9.x, the newest v0.9.N): the engine release whose roves_shell_<platform>[_steam|_mcp].zip
 #     CEF player assets `roves bundle --shell-version` downloads. Nothing is compiled.
 #   - MOBILE ENGINE PIN (v0.7.15): the Servo-era engine source checked out for `mach bundle
@@ -60,6 +60,15 @@ inputs:
       playtests only: never ship that package to players. Cannot be combined with steam.
       'false' (default): the output never contains that mcp/ folder (no activation marker,
       no MCP server).
+    required: false
+    default: 'false'
+  precompile-effects:
+    description: >-
+      Desktop only. 'true' writes game/roves-effects.json (the CSS effects of the build:
+      blurs, shadows, gradients, masks, blend modes), and the Windows player precompiles their
+      GPU pipelines at every launch, so a game with heavy effects does not stall the first time
+      it draws them. It costs CPU work at every launch, so enable it only when such a game
+      shows that stall. 'false' (default): no file, nothing precompiled.
     required: false
     default: 'false'
   content-layout:
@@ -258,6 +267,7 @@ runs:
       env:
         STEAM: ${{ inputs.steam }}
         ENABLE_MCP: ${{ inputs.enable-mcp }}
+        PRECOMPILE_EFFECTS: ${{ inputs.precompile-effects }}
         ANDROID: ${{ inputs.android }}
         IOS: ${{ inputs.ios }}
         BOOTSTRAP: ${{ inputs.bootstrap }}
@@ -273,7 +283,7 @@ runs:
         set -uo pipefail
         fail=0
         err() { echo "::error::$*"; fail=1; }
-        for pair in "steam=$STEAM" "enable-mcp=$ENABLE_MCP" "android=$ANDROID" "ios=$IOS" "bootstrap=$BOOTSTRAP" \
+        for pair in "steam=$STEAM" "enable-mcp=$ENABLE_MCP" "precompile-effects=$PRECOMPILE_EFFECTS" "android=$ANDROID" "ios=$IOS" "bootstrap=$BOOTSTRAP" \
           "android-release=$ANDROID_RELEASE" "ios-release=$IOS_RELEASE"; do
           case "${pair#*=}" in true|false) ;; *) err "${pair%%=*} must be 'true' or 'false' (got '${pair#*=}')" ;; esac
         done
@@ -349,7 +359,7 @@ runs:
       id: cli
       shell: bash
       env:
-        ROVES_CLI_VERSION: '0.7.0'
+        ROVES_CLI_VERSION: '0.8.0'
       run: |
         set -euo pipefail
         prefix="$RUNNER_TEMP/roves-cli"
@@ -455,6 +465,7 @@ runs:
         ICON_ICO: ${{ inputs.icon-ico }}
         STEAM: ${{ inputs.steam }}
         ENABLE_MCP: ${{ inputs.enable-mcp }}
+        PRECOMPILE_EFFECTS: ${{ inputs.precompile-effects }}
         CONTENT_LAYOUT: ${{ inputs.content-layout }}
         COMPRESSION_LEVEL: ${{ inputs.compression-level }}
         MAX_ARCHIVE_SIZE: ${{ inputs.max-archive-size }}
@@ -490,6 +501,7 @@ runs:
             [ -n "$ICON_ICO" ] && args+=(--icon-ico "$ICON_ICO")
             [ "$STEAM" = true ] && args+=(--steam)
             [ "$ENABLE_MCP" = true ] && args+=(--enable-mcp)
+            [ "$PRECOMPILE_EFFECTS" = true ] && args+=(--precompile-effects)
             [ -n "$CONTENT_LAYOUT" ] && args+=(--content-layout "$CONTENT_LAYOUT")
             args+=(--compression-level "${COMPRESSION_LEVEL:-0}" --max-archive-size "${MAX_ARCHIVE_SIZE:-300MB}")
             [ "$MODS" = false ] && args+=(--no-mods)

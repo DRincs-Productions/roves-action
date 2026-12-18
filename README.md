@@ -7,7 +7,7 @@ Packages your already-built web game as a native app with
   downloads the prebuilt player for the runner's platform, verifies it, puts your game in its
   `game/` folder, applies your game's icon and zips the result. Nothing is compiled. The
   standard and Steam variants exist for every platform, plus an opt-in MCP-enabled
-  development package for each.
+  package for each.
 - **Android and iOS (experimental): the native WebView path** of the Roves engine at
   v0.7.15 (`mach bundle --android`, `support/ios/bundle.py`/`mach bundle --ios`), unchanged.
 
@@ -133,7 +133,7 @@ jobs:
     icon-ico: assets/icon.ico # Windows play.exe; generated from icon-png when omitted
 ```
 
-**A playtest build an AI agent can drive** (any desktop runner) (never ship it to players, see
+**An MCP-enabled build an AI agent can drive** (any desktop runner, see
 [Local MCP bridge](#local-mcp-bridge-enable-mcp)):
 
 ```yml
@@ -187,8 +187,7 @@ jobs:
     # default: false
     steam: false
 
-    # Desktop only (Windows, macOS, Linux): package the MCP-enabled development player.
-    # Never ship it to players. Cannot be combined with steam.
+    # Enable MCP for a desktop playtest or release. Cannot be combined with steam.
     #
     # default: false
     enable-mcp: false
@@ -347,13 +346,13 @@ your package from it:
 | --- | --- | --- | --- | --- |
 | Windows (x64) | `false` | `false` | `roves_shell_windows.zip` | `play.exe`, `play.dll`, `libcef.dll` and the CEF runtime, `game\`, `licenses\`, `SHA256SUMS.txt` |
 | Windows (x64) | `true` | `false` | `roves_shell_windows_steam.zip` | the same plus `steam_api64.dll` |
-| Windows (x64) | `false` | `true` | `roves_shell_windows_mcp.zip` | the same plus `mcp\` (development only) |
+| Windows (x64) | `false` | `true` | `roves_shell_windows_mcp.zip` | the same plus `mcp\` |
 | macOS (arm64) | `false` | `false` | `roves_shell_macos.zip` | `<artifact-name>.app` at the zip root, game in `Contents/Resources/game` |
 | macOS (arm64) | `true` | `false` | `roves_shell_macos_steam.zip` | the same plus `Contents/MacOS/libsteam_api.dylib` |
-| macOS (arm64) | `false` | `true` | `roves_shell_macos_mcp.zip` | the same as standard plus `Contents/Resources/mcp/` (development only) |
+| macOS (arm64) | `false` | `true` | `roves_shell_macos_mcp.zip` | the same as standard plus `Contents/Resources/mcp/` |
 | Linux (x64) | `false` | `false` | `roves_shell_linux.zip` | the executable, `libcef.so`, `chrome-sandbox`, `game/` |
 | Linux (x64) | `true` | `false` | `roves_shell_linux_steam.zip` | the same plus `libsteam_api.so` |
-| Linux (x64) | `false` | `true` | `roves_shell_linux_mcp.zip` | the same as standard plus `mcp/` (development only) |
+| Linux (x64) | `false` | `true` | `roves_shell_linux_mcp.zip` | the same as standard plus `mcp/` |
 
 What `roves bundle` does with it:
 
@@ -466,7 +465,7 @@ next to `play.exe` on Windows, in `<name>.app/Contents/Resources/` on macOS, nex
 executable on Linux. The bridge opens no network port: it listens only on a local endpoint
 (a named pipe on Windows, a unix socket in a private per-user directory on macOS/Linux)
 protected by a per-session token, but any program running as the same user can control the
-game: **development only, never ship that package to players**. The action requires a
+game. MCP is recommended for testing and can also be enabled in desktop releases. The action requires a
 complete MCP package (`mcp/enabled`, `mcp/server.mjs`, `mcp/README.md`, the MCP server
 dependency and, with a Windows player up to v0.9.2, the MCP section of `PROVENANCE.txt`) and never adds MCP files
 itself. With `'false'` the output never contains `mcp/` (no activation marker, no server).

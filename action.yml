@@ -113,6 +113,14 @@ inputs:
       what mods and DLC are checked against). Default: the nearest package.json above content-dir.
     required: false
     default: ''
+  splash:
+    description: >-
+      Desktop only. Custom startup screen: a JS/TS module (relative to your repo root) written
+      with defineSplash from @drincs/roves-api/splash, bundled with the images it imports into
+      the package. Needs the game's package.json and @drincs/roves-api installed. See the wiki
+      page "Custom startup screen".
+    required: false
+    default: ''
 
   # ── Android (WebView, engine pinned at v0.7.15) ──────────────────────────────────────
   android:
@@ -474,6 +482,7 @@ runs:
         GITHUB_TOKEN: ${{ github.token }}
         DLC: ${{ inputs.dlc }}
         PROJECT_DIR: ${{ inputs.project-dir }}
+        SPLASH: ${{ inputs.splash }}
         BOOTSTRAP: ${{ inputs.bootstrap }}
         APP_NAME: ${{ inputs.android-app-name }}
         ORIENTATION: ${{ inputs.android-orientation }}
@@ -506,6 +515,7 @@ runs:
             args+=(--compression-level "${COMPRESSION_LEVEL:-0}" --max-archive-size "${MAX_ARCHIVE_SIZE:-300MB}")
             [ "$MODS" = false ] && args+=(--no-mods)
             [ -n "$PROJECT_DIR" ] && args+=(--project-dir "$PROJECT_DIR")
+            [ -n "$SPLASH" ] && args+=(--splash "$SPLASH")
             while IFS= read -r line; do
               line="${line%$'\r'}"
               [ -n "${line// /}" ] && args+=(--dlc "$line")

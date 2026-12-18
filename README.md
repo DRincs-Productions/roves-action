@@ -233,6 +233,12 @@ jobs:
     # default: ''
     project-dir: ''
 
+    # Desktop only: custom startup screen, a JS/TS module written with defineSplash from
+    # @drincs/roves-api/splash (bundled with the images it imports).
+    #
+    # default: ''
+    splash: ''
+
     # ── Android (engine v0.7.15) ─────────────────────────────────────────────────
     # Package a native Android WebView APK instead of a desktop package.
     #
@@ -402,6 +408,16 @@ can stall. With `precompile-effects: 'true'` the package gets `game/roves-effect
 effects found in the build, and the Windows player compiles them at every launch before the
 game draws. It is off by default because that work costs CPU at every launch; enable it only
 for a game with heavy effects that shows the stall. macOS and Linux ignore it for now.
+
+### Custom startup screen (`splash`)
+
+By default the game opens with the Roves loading screen. `splash: src/splash.ts` replaces it
+with your own: a module written with `defineSplash` from `@drincs/roves-api/splash` (install
+`@drincs/roves-api` in the game project). roves-cli bundles it with the images, fonts and
+videos it imports into the package. The module chooses the native screen of the first instants
+(the Roves screen, a colour, or your own PNG) and then draws its own overlay above the game,
+with the loading state and the Roves components at hand. The game's `package.json` must be
+found (see `project-dir`). Desktop only; see the wiki page "Custom startup screen".
 
 ### Project icon
 

@@ -12,7 +12,7 @@ Packages your already-built web game as a native app with
   v0.7.15 (`mach bundle --android`, `support/ios/bundle.py`/`mach bundle --ios`), unchanged.
 
 The packaging is done by [`@drincs/roves-cli`](https://github.com/DRincs-Productions/roves-cli)
-(the `roves` command, pinned to **0.8.1**), which you can also run yourself outside GitHub
+(the `roves` command, pinned to **0.9.0**), which you can also run yourself outside GitHub
 Actions. The action validates its inputs, installs the toolchains the mobile paths need
 (JDK, Android SDK, uv, Python, XcodeGen), runs the CLI and maps its result to the outputs.
 
@@ -21,7 +21,7 @@ content packing, ...)? See [Migrating to the CEF player](#migrating-to-the-cef-p
 
 > **Pin status:** the desktop path downloads assets of the newest Roves **v0.10.x** release
 > (a patch range: new v0.10.N player releases arrive without a new action release) through
-> `@drincs/roves-cli` **0.8.1**.
+> `@drincs/roves-cli` **0.9.0**.
 
 ## What this action does *not* do
 

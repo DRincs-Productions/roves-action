@@ -9,7 +9,7 @@ branding:
 # this action validates its inputs, installs the toolchains the mobile paths need, runs the CLI
 # and maps its --json result to the outputs. Three pins, all hardcoded literals (see CLAUDE.md,
 # "CRITICAL: keep the pins current"; `grep -n "v0\.\|ROVES_CLI_VERSION" action.yml` finds them):
-#   - ROVES CLI PIN (0.8.1): the exact @drincs/roves-cli version ("Install roves-cli" step).
+#   - ROVES CLI PIN (0.9.0): the exact @drincs/roves-cli version ("Install roves-cli" step).
 #   - DESKTOP PLAYER PIN (v0.10.x, the newest v0.10.N): the engine release whose roves_shell_<platform>[_steam|_mcp].zip
 #     CEF player assets `roves bundle --shell-version` downloads. Nothing is compiled.
 #   - MOBILE ENGINE PIN (v0.7.15): the Servo-era engine source checked out for `mach bundle
@@ -367,7 +367,7 @@ runs:
       id: cli
       shell: bash
       env:
-        ROVES_CLI_VERSION: '0.8.1'
+        ROVES_CLI_VERSION: '0.9.0'
       run: |
         set -euo pipefail
         prefix="$RUNNER_TEMP/roves-cli"

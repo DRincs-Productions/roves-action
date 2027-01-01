@@ -170,7 +170,9 @@ jobs:
             cmp -s .github/fixtures/clip.mp4 template/dist/clip.mp4 || fail "the build's clip.mp4 changed"
             echo "::notice::clip.mp4 converted"
           fi
-          diff -r -x clip.mp4 template/dist "$x/unpacked" || fail "the unpacked archives differ from template/dist"
+          # The template declares its startup screen (`roves.splash` in package.json): added files.
+          [ -n "$(ls -A "$x/unpacked/roves-splash")" ] || fail "no startup screen in the package"
+          diff -r -x clip.mp4 -x roves-splash template/dist "$x/unpacked" || fail "the unpacked archives differ from template/dist"
           if [ "$STEAM" = true ]; then [ -f "$steam_lib" ] || fail "Steam package without $steam_lib"
           else [ ! -e "$steam_lib" ] || fail "standard package with $steam_lib"; fi
           [ "$MCP_OUTPUT" = "$MCP" ] || fail "mcp-enabled output is '$MCP_OUTPUT', expected '$MCP'"

@@ -12,7 +12,7 @@ Packages your already-built web game as a native app with
   v0.7.15 (`mach bundle --android`, `support/ios/bundle.py`/`mach bundle --ios`), unchanged.
 
 The packaging is done by [`@drincs/roves-cli`](https://github.com/DRincs-Productions/roves-cli)
-(the `roves` command, pinned to **0.12.0**), which you can also run yourself outside GitHub
+(the `roves` command, pinned to **0.12.1**), which you can also run yourself outside GitHub
 Actions. The action validates its inputs, installs the toolchains the mobile paths need
 (JDK, Android SDK, uv, Python, XcodeGen), runs the CLI and maps its result to the outputs.
 
@@ -21,7 +21,7 @@ content packing, ...)? See [Migrating to the CEF player](#migrating-to-the-cef-p
 
 > **Pin status:** the desktop path downloads assets of the newest Roves **v0.10.x** release
 > (a patch range: new v0.10.N player releases arrive without a new action release) through
-> `@drincs/roves-cli` **0.12.0**.
+> `@drincs/roves-cli` **0.12.1**.
 
 ## What this action does *not* do
 
@@ -424,10 +424,13 @@ found (see `project-dir`). Desktop only; see the wiki page "Custom startup scree
 
 The desktop player cannot play the codecs of most MP4 files (H.264, HEVC, AAC). When the build
 has some, the action installs ffmpeg for the run, converts them to VP9 and Opus in the package
-(same names, your game's code does not change) and shows a warning. MP4 is not recommended for
-games: convert the media when you build the game, for example with
-[AssetPack](https://pixijs.io/assetpack/), which also saves that time in every run. See the wiki
-page "Roves CEF", section "MP4 files".
+(same names, your game's code does not change) and shows a warning.
+
+**Better not to rely on it.** It slows down every run, converting twice loses quality, and the
+files do not play while you test in the player. Let your build tool convert the media
+automatically, already during development, for example with
+[AssetPack](https://pixijs.io/assetpack/): see the
+[ready-made setup](https://roves.pixi-vn.com/docs/roves-cef#mp4-files).
 
 ### Project icon
 

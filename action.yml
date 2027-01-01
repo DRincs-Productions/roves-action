@@ -367,7 +367,7 @@ runs:
       id: cli
       shell: bash
       env:
-        ROVES_CLI_VERSION: '0.12.0'
+        ROVES_CLI_VERSION: '0.12.1'
       run: |
         set -euo pipefail
         prefix="$RUNNER_TEMP/roves-cli"

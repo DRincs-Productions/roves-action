@@ -12,7 +12,7 @@ Packages your already-built web game as a native app with
   v0.7.15 (`mach bundle --android`, `support/ios/bundle.py`/`mach bundle --ios`), unchanged.
 
 The packaging is done by [`@drincs/roves-cli`](https://github.com/DRincs-Productions/roves-cli)
-(the `roves` command, pinned to **0.9.0**), which you can also run yourself outside GitHub
+(the `roves` command, pinned to **0.10.0**), which you can also run yourself outside GitHub
 Actions. The action validates its inputs, installs the toolchains the mobile paths need
 (JDK, Android SDK, uv, Python, XcodeGen), runs the CLI and maps its result to the outputs.
 
@@ -21,7 +21,7 @@ content packing, ...)? See [Migrating to the CEF player](#migrating-to-the-cef-p
 
 > **Pin status:** the desktop path downloads assets of the newest Roves **v0.10.x** release
 > (a patch range: new v0.10.N player releases arrive without a new action release) through
-> `@drincs/roves-cli` **0.9.0**.
+> `@drincs/roves-cli` **0.10.0**.
 
 ## What this action does *not* do
 
@@ -411,8 +411,9 @@ for a game with heavy effects that shows the stall. macOS and Linux ignore it fo
 
 ### Custom startup screen (`splash`)
 
-By default the game opens with the Roves loading screen. `splash: src/splash.ts` replaces it
-with your own: a module written with `defineSplash` from `@drincs/roves-api/splash` (install
+By default the game opens with the startup screen its `package.json` declares
+(`"roves": { "splash": "./splash/splash.ts" }`), else with the Roves loading screen. The input
+`splash: src/splash.ts` selects one explicitly: a module written with `defineSplash` from `@drincs/roves-api/splash` (install
 `@drincs/roves-api` in the game project). roves-cli bundles it with the images, fonts and
 videos it imports into the package. The module chooses the native screen of the first instants
 (the Roves screen, a colour, or your own PNG) and then draws its own overlay above the game,

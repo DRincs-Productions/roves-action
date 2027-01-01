@@ -95,6 +95,12 @@ jobs:
           npm install
           npm run build
 
+      # An H.264/AAC file, which the player cannot play: the action must convert it in the package.
+      - name: add an MP4 file to the game
+        if: matrix.variant == 'standard'
+        shell: bash
+        run: cp .github/fixtures/clip.mp4 template/dist/clip.mp4
+
       - name: package with this action (CEF player)
         id: roves
         uses: ./
@@ -157,7 +163,14 @@ jobs:
                   z.extractall(out)
           print(f"unpacked {len(manifest['assets']) + 1} archives")
           PY
-          diff -r template/dist "$x/unpacked" || fail "the unpacked archives differ from template/dist"
+          if [ -f template/dist/clip.mp4 ]; then
+            clip="$x/unpacked/clip.mp4"
+            grep -aq vp09 "$clip" && grep -aq Opus "$clip" && ! grep -aq avc1 "$clip" ||
+              fail "clip.mp4 was not converted to VP9 and Opus"
+            cmp -s .github/fixtures/clip.mp4 template/dist/clip.mp4 || fail "the build's clip.mp4 changed"
+            echo "::notice::clip.mp4 converted"
+          fi
+          diff -r -x clip.mp4 template/dist "$x/unpacked" || fail "the unpacked archives differ from template/dist"
           if [ "$STEAM" = true ]; then [ -f "$steam_lib" ] || fail "Steam package without $steam_lib"
           else [ ! -e "$steam_lib" ] || fail "standard package with $steam_lib"; fi
           [ "$MCP_OUTPUT" = "$MCP" ] || fail "mcp-enabled output is '$MCP_OUTPUT', expected '$MCP'"

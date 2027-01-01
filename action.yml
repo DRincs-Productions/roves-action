@@ -367,7 +367,7 @@ runs:
       id: cli
       shell: bash
       env:
-        ROVES_CLI_VERSION: '0.10.0'
+        ROVES_CLI_VERSION: '0.12.0'
       run: |
         set -euo pipefail
         prefix="$RUNNER_TEMP/roves-cli"
@@ -505,7 +505,8 @@ runs:
         common=(--content-dir "$CONTENT" --name "$NAME" --out-dir "$OUT_DIR" --json)
         case "$MODE" in
           desktop)
-            args=(bundle --platform "$PLATFORM" --shell-version v0.10.x "${common[@]}")
+            # MP4 files the player cannot play are converted (with a ::warning::, below).
+            args=(bundle --platform "$PLATFORM" --shell-version v0.10.x --install-ffmpeg "${common[@]}")
             [ -n "$ICON_PNG" ] && args+=(--icon-png "$ICON_PNG")
             [ -n "$ICON_ICO" ] && args+=(--icon-ico "$ICON_ICO")
             [ "$STEAM" = true ] && args+=(--steam)
